@@ -19,7 +19,7 @@
     "commander": "6.2.1",
     "dayjs": "1.11.0",
     "debug": "4.3.4",
-    "dotenv": "16.0.3",
+    "dotenv": "^18.0.10",
     "escape-html": "1.0.2",
     "marked": "4.3.0",
     "ms": "2.1.2",
