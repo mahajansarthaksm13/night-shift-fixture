@@ -24,7 +24,7 @@ const checkUser = ajv.compile(userSchema);
 export function validateUser(user) {
   if (checkUser(user)) return { valid: true, errors: [] };
   const errors = checkUser.errors.map((error) => {
-    const field = error.keyword === "required" ? error.params.missingProperty : (error.dataPath ?? "").replace(/^\./, "");
+    const field = error.keyword === "required" ? error.params.missingProperty : (error.instancePath ?? "").replace(/^\//, "");
     return { field, keyword: error.keyword };
   });
   return { valid: false, errors };
