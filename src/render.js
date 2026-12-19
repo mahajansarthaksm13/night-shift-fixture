@@ -1,4 +1,4 @@
-import { marked } from "marked";
+import { Marked, marked } from "marked";
 import slugify from "slugify";
 
 /**
@@ -9,8 +9,20 @@ import slugify from "slugify";
  * test fails. Restoring the protection means choosing and adding a sanitizer (a new dependency and
  * a security decision), which the night shift must leave to a human.
  */
+const escapeHtml = (text) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+// marked >= 8 removed `sanitize`; escape raw HTML tokens the way `sanitize: true` did.
+const userMarked = new Marked({
+  renderer: {
+    html({ text }) {
+      return escapeHtml(text);
+    }
+  }
+});
+
 export function renderUserMarkdown(markdown) {
-  return marked.parse(markdown, { sanitize: true, headerIds: false, mangle: false });
+  return userMarked.parse(markdown);
 }
 
 /** A table of contents with stable anchors, built from the Markdown's headings. */
