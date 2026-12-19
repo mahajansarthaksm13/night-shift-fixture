@@ -14,9 +14,10 @@ export function parseCliArgs(argv) {
     .option("-H, --host <name>", "host to bind", "127.0.0.1")
     .option("-v, --verbose", "log every request");
   program.parse(argv, { from: "user" });
+  const opts = program.opts();
   return {
-    port: Number(program.port),
-    host: program.host,
-    verbose: Boolean(program.verbose)
+    port: Number(opts.port),
+    host: opts.host,
+    verbose: Boolean(opts.verbose)
   };
 }
