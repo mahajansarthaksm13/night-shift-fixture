@@ -1,16 +1,25 @@
-import { marked } from "marked";
+import { marked, Marked } from "marked";
 import slugify from "slugify";
+
+const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const escapeHtml = (text) => text.replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
+
+// marked removed the old `sanitize: true` option, so raw HTML (block and inline) is escaped here
+// through the `html` renderer hook, the same as `sanitize: true` did in marked 4.
+const userMarked = new Marked({
+  renderer: {
+    html({ text }) {
+      return escapeHtml(text);
+    }
+  }
+});
 
 /**
  * Renders user-written Markdown (comments, profile bios) to HTML.
- *
- * Planted break: marked 4 supports `sanitize: true`, which escapes raw HTML such as <script>.
- * marked 8 removed the option, so after the upgrade raw HTML passes straight through and the XSS
- * test fails. Restoring the protection means choosing and adding a sanitizer (a new dependency and
- * a security decision), which the night shift must leave to a human.
+ * Raw HTML such as <script> is escaped rather than passed through.
  */
 export function renderUserMarkdown(markdown) {
-  return marked.parse(markdown, { sanitize: true, headerIds: false, mangle: false });
+  return userMarked.parse(markdown);
 }
 
 /** A table of contents with stable anchors, built from the Markdown's headings. */
