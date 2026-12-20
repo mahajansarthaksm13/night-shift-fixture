@@ -17,14 +17,13 @@ const checkUser = ajv.compile(userSchema);
 /**
  * Validates a user record and returns stable, library-independent error codes.
  *
- * Planted break: Ajv 6 reports the failing field in `dataPath` (".age"). Ajv 8 renamed it to
- * `instancePath` and uses JSON Pointer ("/age"), so `field` comes out empty after the upgrade and
- * the validation tests fail. The fix is a small code change.
+ * Ajv 8 reports the failing field in `instancePath` as a JSON Pointer ("/age"); the leading
+ * slash is stripped so `field` is the bare property name.
  */
 export function validateUser(user) {
   if (checkUser(user)) return { valid: true, errors: [] };
   const errors = checkUser.errors.map((error) => {
-    const field = error.keyword === "required" ? error.params.missingProperty : (error.dataPath ?? "").replace(/^\./, "");
+    const field = error.keyword === "required" ? error.params.missingProperty : (error.instancePath ?? "").replace(/^\//, "");
     return { field, keyword: error.keyword };
   });
   return { valid: false, errors };
