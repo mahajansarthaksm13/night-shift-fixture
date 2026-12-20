@@ -3,9 +3,8 @@ import { Command } from "commander";
 /**
  * Parses the server's command-line flags.
  *
- * Planted break: Commander 6 stores option values as properties of the command (`program.port`).
- * From Commander 7 on they are only available through `program.opts()`, so this code reads
- * `undefined` after the upgrade and the CLI tests fail. The fix is a small code change.
+ * Option values are read through `program.opts()`, since Commander 7+ no longer stores them
+ * as properties of the command.
  */
 export function parseCliArgs(argv) {
   const program = new Command();
@@ -14,9 +13,10 @@ export function parseCliArgs(argv) {
     .option("-H, --host <name>", "host to bind", "127.0.0.1")
     .option("-v, --verbose", "log every request");
   program.parse(argv, { from: "user" });
+  const opts = program.opts();
   return {
-    port: Number(program.port),
-    host: program.host,
-    verbose: Boolean(program.verbose)
+    port: Number(opts.port),
+    host: opts.host,
+    verbose: Boolean(opts.verbose)
   };
 }
